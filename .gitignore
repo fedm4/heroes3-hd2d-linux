@@ -1,0 +1,4 @@
+*.dll
+*.obj
+*.pak
+__pycache__/

@@ -1,0 +1,5 @@
+LIBRARY h3lzmsx.dll
+EXPORTS
+  CreateDecompressor=_CreateDecompressor@12 @40 NONAME
+  Decompress=_Decompress@24 @43 NONAME
+  CloseDecompressor=_CloseDecompressor@4 @45 NONAME
