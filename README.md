@@ -20,7 +20,7 @@ If you install a new version of the mod, run step 3 again. `--restore` puts the 
 
 ## Notes
 
-- **Ray tracing** doesn't work under Proton yet. Its helper (`h3rt.exe`, D3D12) can't hand its images to the game. When this happens, the mod turns ray tracing off by itself and keeps the rest of the 3D. `--rt` applies an experimental fix for one part of the problem, the handle `h3rt.exe` receives. It hasn't been confirmed to work.
+- **Ray tracing** doesn't work under Proton. Its helper (`h3rt.exe`, D3D12) shares its images with the game's OpenGL through Windows shared handles, and under vkd3d-proton those handles come back invalid (`DuplicateHandle failed (6)` in `h3rt.log`). The mod notices this, turns ray tracing off by itself and keeps the rest of the 3D.
 - **DLSS** needs an NVIDIA card. Set `dlss = 0` in `h3hd.ini` on AMD and Intel.
 - Logs: `h3hd.log` and `h3rt.log` in the game folder.
 

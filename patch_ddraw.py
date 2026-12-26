@@ -5,16 +5,11 @@ Run it on the game folder, with the game closed, after installing the mod:
 
     python3 patch_ddraw.py "/path/to/prefix/drive_c/Games/HoMM3"
 
-What it does:
-  1. Town fix (always). ddraw.dll unpacks its town data with the Windows Compression
-     API (LZMS), which Wine lacks, so opening any town crashes the game with
-     "unimplemented function Cabinet.dll.40". The script takes the packed town data out
-     of your own ddraw.dll, unpacks it with wimlib, builds h3lzmsx.dll around it and
-     points ddraw.dll's Cabinet.dll import at that DLL instead.
-  2. Ray tracing helper fix (--rt, experimental). The game passes its process handle to
-     h3rt.exe by inheritance, which arrives invalid under Wine ("DuplicateHandle failed
-     (6)" in h3rt.log). Dropping that argument makes h3rt.exe fall back to
-     OpenProcess(pid). This alone may not be enough for ray tracing to work.
+What it does: ddraw.dll unpacks its town data with the Windows Compression API (LZMS),
+which Wine lacks, so opening any town crashes the game with "unimplemented function
+Cabinet.dll.40". The script takes the packed town data out of your own ddraw.dll,
+unpacks it with wimlib, builds h3lzmsx.dll around it and points ddraw.dll's
+Cabinet.dll import at that DLL instead.
 
 The original is kept as ddraw.dll.orig (restore it with --restore).
 Needs: python3, wimlib (libwim), clang and lld (lld-link).
@@ -109,7 +104,6 @@ def run(cmd, cwd):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('game', help='game folder (with "h3hota HD.exe" or "h3era HD.exe" and the mod\'s ddraw.dll)')
-    ap.add_argument('--rt', action='store_true', help='also apply the experimental ray tracing helper fix')
     ap.add_argument('--restore', action='store_true', help='put the original ddraw.dll back')
     a = ap.parse_args()
     path = os.path.join(a.game, 'ddraw.dll')
@@ -134,19 +128,9 @@ def main():
         sys.exit('ddraw.dll does not import Cabinet.dll: unknown mod version?')
     build_shim(dll, a.game)
     dll[i:i + 11] = b'h3lzmsx.dll'  # same length, so nothing else in the file moves
-    done = ['town fix']
-    if a.rt:
-        s = b'h3rt.exe %lu %llu\0'
-        j = dll.find(s)
-        if j < 0:
-            print('warning: ray tracing helper command line not found, --rt skipped')
-        else:
-            r = b'h3rt.exe %lu'
-            dll[j:j + len(s)] = r + b'\0' * (len(s) - len(r))
-            done.append('ray tracing helper fix')
     open(path + '.tmp', 'wb').write(dll)
     os.replace(path + '.tmp', path)
-    print('patched ddraw.dll:', ', '.join(done))
+    print('patched ddraw.dll: town fix')
 
 
 if __name__ == '__main__':
